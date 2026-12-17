@@ -1,0 +1,43 @@
+name: CI
+
+# Fast checks on every pull request. Only these block a merge: the dependency
+# audit (fails on high or critical), typecheck, unit tests and build.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Where the checks run: RelayRunner's runner order (auto routing, a 2-CPU Linux job).
+  relay-check:
+    # RelayRunner's gateway claims this job: give it a token that can do nothing.
+    permissions: {}
+    uses: relayrunner/actions/.github/workflows/relay.yml@e91f44aa4bb37a245f47c5b3fe93d2a429fd73b1 # v1.5.0
+    with:
+      os: linux
+      arch: x64
+      cpus: 2
+
+  check:
+    needs: relay-check
+    runs-on: ${{ needs.relay-check.outputs.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Dependency audit (fails on high or critical)
+        run: npm audit --audit-level=high
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
