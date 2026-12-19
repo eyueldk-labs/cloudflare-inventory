@@ -15,10 +15,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Where the release runs: RelayRunner's runner order (auto routing, a 2-CPU Linux job).
+  relay-release:
+    if: github.repository == 'eyueldk-labs/cloudflare-inventory'
+    # RelayRunner's gateway claims this job: give it a token that can do nothing.
+    permissions: {}
+    uses: relayrunner/actions/.github/workflows/relay.yml@e91f44aa4bb37a245f47c5b3fe93d2a429fd73b1 # v1.5.0
+    with:
+      os: linux
+      arch: x64
+      cpus: 2
+
   release:
+    needs: relay-release
     # Only the upstream repository publishes releases; deployed copies do not.
     if: github.repository == 'eyueldk-labs/cloudflare-inventory'
-    runs-on: ubuntu-latest
+    runs-on: ${{ needs.relay-release.outputs.runner }}
     env:
       VERSION: 0.1.${{ github.run_number }}
     steps:
