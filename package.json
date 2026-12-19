@@ -21,7 +21,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
-    "hono": "^4.13.17",
+    "hono": "^5.0.1",
     "kenat": "^4.0.3",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",
