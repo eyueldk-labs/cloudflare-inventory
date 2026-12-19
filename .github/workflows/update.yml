@@ -32,7 +32,7 @@ jobs:
     if: github.repository != 'eyueldk-labs/cloudflare-inventory'
     runs-on: ${{ needs.relay-update.outputs.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Merge upstream
