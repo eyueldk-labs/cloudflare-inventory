@@ -8,6 +8,11 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    ignore:
+      # Plugin 2 deploys only with Cloudflare's cf tool, not Wrangler. Moving to it changes how this
+      # app deploys, runs its D1 migrations and builds its release bundle, so we stay on 1 for now.
+      - dependency-name: "@cloudflare/vite-plugin"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
