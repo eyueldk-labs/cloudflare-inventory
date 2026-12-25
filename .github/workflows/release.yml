@@ -1,7 +1,7 @@
 name: Release
 
 # Publishes a ready-to-deploy bundle on every push to main, as a GitHub Release
-# (marked latest). The one-click installer deploys it with no build step.
+# (marked latest), once every check has passed on that exact commit. The one-click installer deploys it with no build step.
 on:
   push:
     branches: [main]
@@ -29,6 +29,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Dependency audit (fails on high or critical)
+        run: npm audit --audit-level=high
+      - run: npm run typecheck
       - run: npm test
       - run: npm run build
       - name: Pack bundle
