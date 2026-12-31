@@ -56,5 +56,8 @@
         "description": "Stores all inventory data. A new database is created for you."
       }
     }
+  },
+  "overrides": {
+    "ws": "^8.23.4"
   }
 }
